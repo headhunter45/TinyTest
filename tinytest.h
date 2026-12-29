@@ -153,6 +153,12 @@ MakeTest(const std::string &test_name, const TResult &expected,
                          test_compare_function, before_each, after_each,
                          is_enabled);
 }
+/// @brief Create a test for a function without input parameters.
+template <typename TResult>
+TestTuple<TResult> MakeTest(const std::string &test_name,
+                            const TResult &expected) {
+  return MakeTest(test_name, expected, std::tuple<>{});
+}
 /// @}
 
 /// @addtogroup test_suites

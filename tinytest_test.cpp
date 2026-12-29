@@ -423,6 +423,32 @@ TEST(MakeTest, ShouldMakeTests) {
   // amount of type casting in these lines.
 }
 
+TEST(MakeTest, ShouldAllowOmittingTheEmptyInputTuple) {
+  auto test = MakeTest("No parameters", 42);
+  EXPECT_THAT(get<0>(test), Eq("No parameters"));
+  EXPECT_THAT(get<1>(test), Eq(42));
+  EXPECT_THAT(get<2>(test), Eq(make_tuple()));
+  EXPECT_THAT(get<3>(test), Eq(nullopt));
+  EXPECT_THAT(get<4>(test), Eq(nullopt));
+  EXPECT_THAT(get<5>(test), Eq(nullopt));
+  EXPECT_THAT(get<6>(test), Eq(true));
+  auto explicitly_empty = MakeTest("No parameters", 42, make_tuple());
+  EXPECT_THAT(get<2>(explicitly_empty), Eq(get<2>(test)));
+}
+
+TEST(MakeTest, ShouldRunTestsWithoutInputParameters) {
+  int calls = 0;
+  function<int()> f = [&calls]() {
+    ++calls;
+    return 42;
+  };
+  auto results = ExecuteSuite("No params", f, {MakeTest("Answer", 42)});
+  EXPECT_THAT(calls, Eq(1));
+  EXPECT_THAT(results.Passed(), Eq(1));
+  EXPECT_THAT(results.Failed(), Eq(0));
+  EXPECT_THAT(results.Errors(), Eq(0));
+}
+
 TEST(TestSuite, ShouldCoerceValuesToTheCorrectTypes) {
   auto fnToTest = [](const string &text, size_t position) -> string {
     if (position < text.size()) {
