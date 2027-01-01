@@ -1382,6 +1382,34 @@ cout statements happen correctly. Hijack cout before calling ExecuteSuite and
 restore it after. Split the recorded cout output into lines for easier order
 checking while allowing for parallelism.
 */
+TEST(MakeTestSuite, ShouldDeduceTypesFromABracedListWithDefaultOptions) {
+  auto results = ExecuteSuite(MakeTestSuite(
+      "add", [](int a, int b) { return a + b; },
+      {MakeTest("adds", 5, make_tuple(2, 3)),
+       MakeTest("adds wrongly", 6, make_tuple(2, 3))}));
+  EXPECT_THAT(results.Total(), Eq(2));
+  EXPECT_THAT(results.Passed(), Eq(1));
+  EXPECT_THAT(results.Failed(), Eq(1));
+}
+
+TEST(MakeTestSuite, ShouldOwnItsTestsWhenStoredInAVariable) {
+  auto suite = MakeTestSuite(
+      "echo", [](string text) { return text; },
+      {MakeTest("a string too long for the small string optimization",
+                string("the quick brown fox jumps over the lazy dog"),
+                make_tuple(
+                    string("the quick brown fox jumps over the lazy dog")))});
+  auto results = ExecuteSuite(suite);
+  EXPECT_THAT(results.Passed(), Eq(1));
+}
+
+TEST(ExecuteSuite, ShouldSupportResultsWithoutAStreamOperator) {
+  auto results = ExecuteSuite(MakeTestSuite(
+      "one", []() { return std::vector<int>{1}; },
+      {MakeTest("wrong", std::vector<int>{2}, make_tuple())}));
+  EXPECT_THAT(results.Failed(), Eq(1));
+}
+
 // TODO: Test InterceptCout.
 // TODO: Test container printer prints initializer_lists and other non-vector
 // containers.
