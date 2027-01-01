@@ -815,8 +815,8 @@ TEST(ExecuteSuiteWithParams, ShouldNotExecuteASuiteWithNoTests) {
   EXPECT_THAT(before_all_called, Eq(false));
   EXPECT_THAT(after_all_called, Eq(false));
   EXPECT_THAT(test_Compare_called, Eq(false));
-  EXPECT_THAT(before_each_call_count, Eq(false));
-  EXPECT_THAT(after_each_call_count, Eq(false));
+  EXPECT_THAT(before_each_call_count, Eq(0));
+  EXPECT_THAT(after_each_call_count, Eq(0));
 }
 
 TEST(ExecuteSuiteWithParams, ShouldExecuteASuiteWithASinglePass) {
