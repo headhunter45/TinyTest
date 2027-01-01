@@ -91,6 +91,10 @@ if(TINYTEST_BUILD_TESTS)
   add_executable(tinytest_test tinytest_test.cpp)
   target_link_libraries(tinytest_test PRIVATE TinyTest::tinytest GTest::gtest_main GTest::gmock)
   tinytest_set_warnings(tinytest_test)
+  if(MSVC)
+    # Some tests run functions that always throw, which makes the code after them unreachable.
+    target_compile_options(tinytest_test PRIVATE /wd4702)
+  endif()
   add_test(NAME tinytest_test COMMAND tinytest_test)
 endif()
 
