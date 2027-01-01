@@ -347,7 +347,9 @@ TEST(TestTuple, ShouldDoTheThing) {
   tuple arguments = get<2>(test);
   EXPECT_THAT(get<0>(test), Eq("ASDF"));
   EXPECT_THAT(get<1>(test), Eq(0));
-  EXPECT_THAT(get<2>(test), Eq(make_tuple((string) "first", 2, "third")));
+  // Compare the text: equal string literals can have different addresses.
+  using Inputs = tuple<string, int, string>;
+  EXPECT_THAT(Inputs(get<2>(test)), Eq(Inputs("first", 2, "third")));
   EXPECT_THAT(get<3>(test), Eq(nullopt));
   EXPECT_THAT(get<4>(test), Eq(nullopt));
   EXPECT_THAT(get<5>(test), Eq(nullopt));
@@ -361,7 +363,9 @@ TEST(TestTuple, ShouldCoerceValuesToTheCorrectTypes) {
   tuple arguments = get<2>(test);
   EXPECT_THAT(get<0>(test), Eq((string) "A"));
   EXPECT_THAT(get<1>(test), Eq(0));
-  EXPECT_THAT(get<2>(test), Eq(make_tuple((string) "B", 1, "C")));
+  // Compare the text: equal string literals can have different addresses.
+  using Inputs = tuple<string, int, string>;
+  EXPECT_THAT(Inputs(get<2>(test)), Eq(Inputs("B", 1, "C")));
   EXPECT_THAT(get<3>(test), Eq(nullopt));
   EXPECT_THAT(get<4>(test), Eq(nullopt));
   EXPECT_THAT(get<5>(test), Eq(nullopt));
