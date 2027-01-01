@@ -17,6 +17,7 @@
 ### Fixed
 
 - `MakeTestSuite` with a braced list of tests compiles again without spelling out every argument.
+- `Coalesce` copies the two functions it combines. Before, calling the result used variables that no longer existed.
 - A suite stored in a variable no longer refers to tests that are gone.
 
 ### Removed

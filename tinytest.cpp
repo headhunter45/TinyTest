@@ -220,9 +220,8 @@ MaybeTestConfigureFunction Coalesce(MaybeTestConfigureFunction first, MaybeTestC
   if (first.has_value()) {
     if (second.has_value()) {
       // This is the only place we actually need to combine them.
-      const auto& first_value = first.value();
-      const auto& second_value = second.value();
-      return [&first_value, &second_value]() {
+      // Copy them: the parameters are gone by the time the result is called.
+      return [first_value = first.value(), second_value = second.value()]() {
         first_value();
         second_value();
       };
