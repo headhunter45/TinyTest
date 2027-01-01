@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.21)
 project(TinyTestStandaloneExample VERSION 1.0.0 LANGUAGES CXX)
 
 # Set C++ standard
@@ -13,7 +13,7 @@ include(FetchContent)
 FetchContent_Declare(
   tinytest
   GIT_REPOSITORY https://github.com/headhunter45/TinyTest.git
-  GIT_TAG main  # or a specific tag/commit
+  GIT_TAG develop  # or a specific tag/commit
 )
 
 # Make TinyTest available
@@ -27,7 +27,7 @@ add_executable(tinytest_example
 # Link against the TinyTest library
 target_link_libraries(tinytest_example
   PRIVATE
-    tinytest_lib
+    TinyTest::tinytest
 )
 
 # Enable CTest

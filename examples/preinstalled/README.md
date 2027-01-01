@@ -11,7 +11,7 @@ This example demonstrates how to use TinyTest when it is installed on the system
 
 ## Prerequisites
 
-- CMake 3.14 or higher
+- CMake 3.21 or higher
 - C++17 compatible compiler
 - TinyTest installed (the build script will install it if needed)
 

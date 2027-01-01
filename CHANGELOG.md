@@ -1,0 +1,24 @@
+# Changelog
+
+## [1.0.0] - Unreleased
+
+### Added
+
+- Packages for Linux, macOS and Windows, built and tested by CI, and a release workflow that publishes them.
+- `TinyTest::tinytest` target for `find_package` and `FetchContent`. The old name `tinytest_lib` still works.
+- Open Tasks for tracking work, and a modernization plan.
+
+### Changed
+
+- Pretty printing comes from cpp-utils. A project that already uses cpp-utils shares its copy with TinyTest.
+- A `TestSuite` holds its tests in a `std::vector`. `VectorTestSuite` is now another name for `TestSuite`.
+- The build needs CMake 3.21 or later.
+
+### Fixed
+
+- `MakeTestSuite` with a braced list of tests compiles again without spelling out every argument.
+- A suite stored in a variable no longer refers to tests that are gone.
+
+### Removed
+
+- The Bazel build.

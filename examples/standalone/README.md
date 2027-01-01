@@ -11,7 +11,7 @@ This example demonstrates how to use TinyTest in a standalone project using CMak
 
 ## Prerequisites
 
-- CMake 3.14 or higher
+- CMake 3.21 or higher
 - C++17 compatible compiler
 - Git (for FetchContent to download TinyTest)
 
@@ -59,7 +59,7 @@ The key part of the integration is in the CMakeLists.txt file:
 FetchContent_Declare(
   tinytest
   GIT_REPOSITORY https://github.com/headhunter45/TinyTest.git
-  GIT_TAG main
+  GIT_TAG develop
 )
 
 # Make TinyTest available
@@ -68,7 +68,7 @@ FetchContent_MakeAvailable(tinytest)
 # Link against the TinyTest library
 target_link_libraries(tinytest_example
   PRIVATE
-    tinytest_lib
+    TinyTest::tinytest
 )
 ```
 
