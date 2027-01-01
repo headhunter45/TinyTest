@@ -59,6 +59,10 @@ target_include_directories(tinytest PUBLIC
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/tinytest>")
 target_link_libraries(tinytest PUBLIC CPPUtils::pretty_print)
+if(MSVC)
+  # The header prints emoji, so everything including it has to be read as UTF-8.
+  target_compile_options(tinytest PUBLIC /utf-8)
+endif()
 set_target_properties(tinytest PROPERTIES
   VERSION ${PROJECT_VERSION}
   SOVERSION ${PROJECT_VERSION_MAJOR}
