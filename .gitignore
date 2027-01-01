@@ -1,5 +1,4 @@
 /bazel-*
-/docs/
 /external/
 /tmp/
 
@@ -46,3 +45,4 @@ Testing/
 *.out
 *.app
 .worktrees
+.ot/bin/

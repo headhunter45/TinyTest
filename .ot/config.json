@@ -1,0 +1,108 @@
+{
+  "system": {
+    "configSchemaVersion": 1,
+    "toolVersion": "0.5.0"
+  },
+  "project": {
+    "name": "TinyTest",
+    "description": "A lightweight C++ unit testing library"
+  },
+  "paths": {
+    "tasks": ".ot/tasks",
+    "meetings": ".ot/meetings",
+    "templates": ".ot/templates"
+  },
+  "user": {
+    "name": null,
+    "email": null,
+    "editor": null
+  },
+  "workItem": {
+    "types": {
+      "task": {
+        "label": "Task",
+        "description": "Standard work unit"
+      },
+      "bug": {
+        "label": "Bug",
+        "description": "Defect requiring fix"
+      },
+      "feature": {
+        "label": "Feature",
+        "description": "New functionality"
+      },
+      "epic": {
+        "label": "Epic",
+        "description": "High level initiative"
+      },
+      "spike": {
+        "label": "Spike",
+        "description": "Time-boxed research"
+      },
+      "chore": {
+        "label": "Chore",
+        "description": "Maintenance or refactoring"
+      }
+    },
+    "statuses": {
+      "triage": {
+        "label": "Triage",
+        "description": "Needs review"
+      },
+      "planned": {
+        "label": "Planned",
+        "description": "Ready to work"
+      },
+      "in_progress": {
+        "label": "In Progress",
+        "description": "Currently active"
+      },
+      "blocked": {
+        "label": "Blocked",
+        "description": "Waiting on dependency"
+      },
+      "completed": {
+        "label": "Completed",
+        "description": "Work finished"
+      },
+      "closed": {
+        "label": "Closed",
+        "description": "Archived or cancelled"
+      }
+    },
+    "sizes": {
+      "small": {
+        "label": "Small",
+        "description": "1-2 days"
+      },
+      "medium": {
+        "label": "Medium",
+        "description": "1 week"
+      },
+      "large": {
+        "label": "Large",
+        "description": "Multi-week"
+      }
+    }
+  },
+  "meeting": {
+    "types": {
+      "grooming": {
+        "label": "Grooming",
+        "description": "Backlog refinement"
+      },
+      "planning": {
+        "label": "Planning",
+        "description": "Sprint planning"
+      },
+      "retrospective": {
+        "label": "Retrospective",
+        "description": "Sprint retro"
+      },
+      "ideation": {
+        "label": "Ideation",
+        "description": "Brainstorming"
+      }
+    }
+  }
+}
