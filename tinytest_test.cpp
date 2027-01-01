@@ -1080,7 +1080,7 @@ TEST(ExecuteSuiteWithParams, ShouldCatchAnExceptionThrownByATest) {
   int test_function_call_count = 0;
   function<bool()> test_function = [&test_function_call_count]() {
     test_function_call_count++;
-    throw(std::exception());
+    throw std::runtime_error("Something broke");
     return true;
   };
 
@@ -1104,7 +1104,7 @@ TEST(ExecuteSuiteWithParams, ShouldCatchAnExceptionThrownByATest) {
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   Beginning Test: Test Name
-    🔥ERROR: Caught exception "std::exception".
+    🔥ERROR: Caught exception "Something broke".
     ❌FAILED: expected: 1, actual: 0
   Ending Test: Test Name
 Ending Suite: My Suite
