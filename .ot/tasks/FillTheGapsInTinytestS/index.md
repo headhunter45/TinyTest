@@ -15,7 +15,7 @@ author:
 TODOs in `tinytest_test.cpp`:
 
 - [ ] `ExecuteSuite` with a tuple
-- [ ] `InterceptCout`
+- [x] `InterceptCout`
 - [ ] Container printing for `initializer_list` and other non-vector types
 - [ ] `SkipTest`
 - [ ] `Coalesce` comparisons: functions can only be compared with `nullopt`, so test them by calling them

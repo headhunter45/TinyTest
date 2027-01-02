@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - Unreleased
+
+### Fixed
+
+- `InterceptCout` takes any function, including lambdas, and its arguments as a tuple: `InterceptCout(print, std::make_tuple("a", 1))`. Before, a function with parameters did not compile. The arguments are no longer a `std::optional`; leave them out if there are none.
+- `InterceptCout` restores `std::cout` when the function throws.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

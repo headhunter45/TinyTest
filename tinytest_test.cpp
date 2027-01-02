@@ -827,18 +827,14 @@ TEST(ExecuteSuiteWithParams, ShouldNotExecuteADisabledSuite) {
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function,
                  {
                      MakeTest("Test Name", true, make_tuple(), test_Compare,
                               before_each, after_each, true),
                  },
                  suite_Compare, before_all, after_all, false);
-  };
-
-  string output = InterceptCout(wrapper);
+  });
   EXPECT_THAT(output,
               Eq(R"test(🚧Skipping suite: My Suite because it is disabled.
   🚧Skipping Test: Test Name because the suite is disabled.
@@ -887,14 +883,10 @@ TEST(ExecuteSuiteWithParams, ShouldNotExecuteASuiteWithNoTests) {
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function, {}, suite_Compare, before_all,
                  after_all, true);
-  };
-
-  string output = InterceptCout(wrapper);
+  });
   EXPECT_THAT(output, Eq("🚧Skipping suite: My Suite because it is empty.\n"));
   EXPECT_THAT(test_function_called, Eq(false));
   EXPECT_THAT(suite_Compare_called, Eq(false));
@@ -935,18 +927,14 @@ TEST(ExecuteSuiteWithParams, ShouldExecuteASuiteWithASinglePass) {
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function,
                  {
                      MakeTest("Test Name", true, make_tuple(), test_Compare,
                               before_each, after_each, true),
                  },
                  suite_Compare, before_all, after_all, true);
-  };
-
-  string output = InterceptCout(wrapper);
+  });
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   Beginning Test: Test Name
@@ -993,18 +981,14 @@ TEST(ExecuteSuiteWithParams, ShouldExecuteASuiteWithASingleFailure) {
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function,
                  {
                      MakeTest("Test Name", false, make_tuple(), test_Compare,
                               before_each, after_each, true),
                  },
                  suite_Compare, before_all, after_all, true);
-  };
-
-  string output = InterceptCout(wrapper);
+  });
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   Beginning Test: Test Name
@@ -1051,18 +1035,14 @@ TEST(ExecuteSuiteWithParams, ShouldExecuteASuiteWithASingleSkip) {
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function,
                  {
                      MakeTest("Test Name", true, make_tuple(), test_Compare,
                               before_each, after_each, false),
                  },
                  suite_Compare, before_all, after_all, true);
-  };
-
-  string output = InterceptCout(wrapper);
+  });
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   🚧Skipping Test: Test Name
@@ -1108,9 +1088,7 @@ TEST(ExecuteSuiteWithParams,
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function,
                  {
                      MakeTest("Test Name", true, make_tuple(), test_Compare,
@@ -1119,9 +1097,7 @@ TEST(ExecuteSuiteWithParams,
                               before_each, after_each, false),
                  },
                  suite_Compare, before_all, after_all, true);
-  };
-
-  string output = InterceptCout(wrapper);
+  });
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   Beginning Test: Test Name
@@ -1182,11 +1158,7 @@ TEST(ExecuteSuiteWithParams, ShouldCatchAnExceptionThrownByATest) {
   auto suite = MakeTestSuite("My Suite", test_function, test_runs,
                              suite_Compare, before_all, after_all, true);
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&suite]() { ExecuteSuite(suite); };
-
-  string output = InterceptCout(wrapper);
+  string output = InterceptCout([&suite]() { ExecuteSuite(suite); });
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   Beginning Test: Test Name
@@ -1235,20 +1207,14 @@ TEST(ExecuteSuiteWithParams, ShouldCatchAStringThrownByATest) {
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function,
                  {
                      MakeTest("Test Name", true, make_tuple(), test_Compare,
                               before_each, after_each, true),
                  },
                  suite_Compare, before_all, after_all, true);
-  };
-
-  string output = InterceptCout(wrapper);
-  // string output = "";
-  // EXPECT_THROW((output = InterceptCout(wrapper)), std::exception);
+  });
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   Beginning Test: Test Name
@@ -1297,20 +1263,14 @@ TEST(ExecuteSuiteWithParams, ShouldCatchACStringThrownByATest) {
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function,
                  {
                      MakeTest("Test Name", true, make_tuple(), test_Compare,
                               before_each, after_each, true),
                  },
                  suite_Compare, before_all, after_all, true);
-  };
-
-  string output = InterceptCout(wrapper);
-  // string output = "";
-  // EXPECT_THROW((output = InterceptCout(wrapper)), std::exception);
+  });
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   Beginning Test: Test Name
@@ -1359,20 +1319,14 @@ TEST(ExecuteSuiteWithParams, ShouldCatchSomethingElseThrownByATest) {
     return true;
   };
 
-  // TODO: Remove this wrapper function once InterceptCout works properly with
-  // parameters.
-  function<void()> wrapper = [&]() {
+  string output = InterceptCout([&]() {
     ExecuteSuite("My Suite", test_function,
                  {
                      MakeTest("Test Name", true, make_tuple(), test_Compare,
                               before_each, after_each, true),
                  },
                  suite_Compare, before_all, after_all, true);
-  };
-
-  string output = InterceptCout(wrapper);
-  // string output = "";
-  // EXPECT_THROW((output = InterceptCout(wrapper)), std::exception);
+  });
   EXPECT_THAT(output, Eq(
                           R"test(🚀Beginning Suite: My Suite
   Beginning Test: Test Name
@@ -1431,9 +1385,7 @@ TEST(ExecuteSuiteWithTuple, ShouldNotExecuteADisabledSuite) {
                    after_each, true),
       },
       suite_Compare, before_all, after_all, false);
-  function<void()> wrapper = [&test_suite]() { ExecuteSuite(test_suite); };
-
-  string output = InterceptCout(wrapper);
+  string output = InterceptCout([&test_suite]() { ExecuteSuite(test_suite); });
   EXPECT_THAT(output, Eq("🚧Skipping suite: My Suite because it is disabled.\n "
                          " 🚧Skipping Test: Test Name because the suite "
                          "is disabled.\n"));
@@ -1496,7 +1448,38 @@ TEST(ExecuteSuite, ShouldSupportResultsWithoutAStreamOperator) {
   EXPECT_THAT(results.Failed(), Eq(1));
 }
 
-// TODO: Test InterceptCout.
+TEST(InterceptCout, ShouldAcceptAVoidFunctionWithoutArguments) {
+  EXPECT_THAT(InterceptCout([]() { std::cout << "hello"; }), Eq("hello"));
+}
+
+TEST(InterceptCout, ShouldAcceptAVoidFunctionWithArguments) {
+  function<void(string, int)> print = [](string text, int number) {
+    std::cout << text << number;
+  };
+  EXPECT_THAT(InterceptCout(print, make_tuple(string("a"), 1)), Eq("a1"));
+}
+
+TEST(InterceptCout, ShouldIgnoreTheResult) {
+  auto print = [](int number) {
+    std::cout << number;
+    return number;
+  };
+  EXPECT_THAT(InterceptCout(print, make_tuple(42)), Eq("42"));
+}
+
+TEST(InterceptCout, ShouldRestoreCout) {
+  auto *buffer = std::cout.rdbuf();
+  InterceptCout([]() { std::cout << "hidden"; });
+  EXPECT_THAT(std::cout.rdbuf(), Eq(buffer));
+}
+
+TEST(InterceptCout, ShouldRestoreCoutAndPassOnAnException) {
+  auto *buffer = std::cout.rdbuf();
+  EXPECT_THROW(InterceptCout([]() { throw std::runtime_error("broken"); }),
+               std::runtime_error);
+  EXPECT_THAT(std::cout.rdbuf(), Eq(buffer));
+}
+
 // TODO: Test container printer prints initializer_lists and other non-vector
 // containers.
 // TODO: Test SkipTest
