@@ -7,6 +7,7 @@
 - Packages for Linux, macOS and Windows, built and tested by CI, and a release workflow that publishes them.
 - `TinyTest::tinytest` target for `find_package` and `FetchContent`. The old name `tinytest_lib` still works.
 - Open Tasks for tracking work, and a modernization plan.
+- `MakeTest` no longer needs an empty tuple for a function without parameters: `MakeTest("name", 42)`. Thanks to caokai674.
 
 ### Changed
 

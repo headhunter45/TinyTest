@@ -35,4 +35,4 @@ Pull requests from forks are built, but cannot set statuses, so their results ar
 
 - **The tag is not on develop**, **the version does not match** or **no changelog section**: fix it on `develop`, then delete the tag and tag the new commit.
 - **CI has not passed**: run the **CI** workflow on `develop` and wait for it.
-- **The push to `main` is rejected**: `main` has commits that `develop` lacks, or a branch rule blocks the workflow. Merge `main` into `develop`, or allow GitHub Actions to push.
+- **The push to `main` is rejected**: `main` has commits that `develop` lacks, or a branch rule blocks the workflow. Merge `main` into `develop`, or check the repository's rulesets: they accept commits on `main` and `release/` only if **CI gate** passed.
