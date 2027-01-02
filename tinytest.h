@@ -246,27 +246,27 @@ TestSuite<TResult, TInputParams...> MakeTestSuite(
 /// @{
 
 /// @brief Intercepts cout, executes the function and returns a string with all
-/// tesxt sent to cout while running the function.
-/// @tparam TResult The return type of function_to_execute.
-/// @tparam ...TParameters The parameter types of function_to_execute.
-/// @param function_to_execute The function to execute.
-/// @param maybe_args The args to call function_to_execute with or nullopt if it
-/// takes no parameters.
+/// text sent to cout while running the function.
+///
+/// cout is restored even if the function throws. The exception is passed on.
+/// @tparam TFunction The type of function_to_execute.
+/// @tparam ...TParameters The types of the arguments.
+/// @param function_to_execute The function to execute. This can be anything
+/// callable, and its result is ignored.
+/// @param args The arguments to call function_to_execute with. Leave it out if
+/// the function takes none.
 /// @return A string containing all text written to cout by function_to_execute.
-template <typename TResult, typename... TParameters>
-std::string InterceptCout(
-    std::function<TResult(TParameters...)> function_to_execute,
-    std::optional<std::tuple<TParameters...>> maybe_args = std::nullopt) {
+template <typename TFunction, typename... TParameters>
+std::string InterceptCout(TFunction &&function_to_execute,
+                          std::tuple<TParameters...> args = {}) {
   std::ostringstream os;
-  auto saved_buffer = std::cout.rdbuf();
-  std::cout.rdbuf(os.rdbuf());
+  struct CoutRestorer {
+    std::streambuf *saved_buffer;
+    ~CoutRestorer() { std::cout.rdbuf(saved_buffer); }
+  } restorer{std::cout.rdbuf(os.rdbuf())};
 
-  if (maybe_args.has_value()) {
-    std::apply(function_to_execute, maybe_args.value());
-  } else {
-    std::invoke(function_to_execute);
-  }
-  std::cout.rdbuf(saved_buffer);
+  static_cast<void>(std::apply(
+      std::forward<TFunction>(function_to_execute), std::move(args)));
   return os.str();
 }
 
