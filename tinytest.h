@@ -18,6 +18,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -84,42 +85,45 @@ template <typename TResult>
 MaybeTestCompareFunction<TResult> DefaultTestCompareFunction();
 /// @}
 
-// TODO: For some reason all hell breaks loose if test_name or expected output
-// are const&. Figure out why. Probably need to use decay and make const& where
-// we want it explicitly.
 /// @addtogroup tests
 /// @{
 
-/// @brief This is a type that represents an individual test.
-/// @tparam TResult The return type of the test function.
-/// @tparam ...TInputParams The parameters to pass to the test function
-template <typename TResult, typename... TInputParams>
-using TestTuple = std::tuple<
-    /// test_name
-    std::string,
-    /// expected_output
-    TResult,
-    /// input_params - The input parameters for this test. These will be used
-    /// when calling std::apply with function_to_test to execute the test.
-    std::tuple<TInputParams...>,
-    /// test_compare_function - If this is not nullptr then this function will
-    /// be called instead of suite_compare_function to determine if the test
-    /// passes. Use this to check for side effects of the test. Return true if
-    /// the test passes and false otherwise.
-    MaybeTestCompareFunction<TResult>,
-    /// test_setup_function - If this is not nullptr this function is called
-    /// before each test to setup the environment. It is called with std::apply
-    /// and input_params so you can use them to mock records with specific IDs
-    /// or calculate an expected result.
-    MaybeTestConfigureFunction,
-    /// test_teardown_function - If this is not nullptr this function is called
-    /// after each test to cleanup any allocated/shared resources.
-    MaybeTestConfigureFunction,
-    /// is_enabled - If this is false the test, setup, and teardown functions
-    /// are not run.
-    bool>;
+/// @brief One test: the inputs for the function under test, and the output to
+/// expect. MakeTest creates one.
+/// @tparam TResult The type of the expected output. The result is stored, so
+/// this is a value type, also when the function returns a reference: use
+/// std::string for a function that returns const std::string&.
+/// @tparam ...TInputParams The types of the input parameters.
+template <typename TResult, typename... TInputParams> struct TestCase {
+  static_assert(!std::is_reference_v<TResult>,
+                "TestCase stores the expected output, so TResult cannot be a "
+                "reference. Use std::string instead of const std::string&.");
 
-/// @brief Executes a TestSuite.
+  /// The label of the test.
+  std::string name;
+
+  /// The output to expect from the function under test.
+  TResult expected;
+
+  /// The parameters to call the function under test with.
+  std::tuple<TInputParams...> inputs;
+
+  /// Decides if the test passes, instead of the compare function of the suite.
+  /// Use this to check for side effects of the test. Returns true if the test
+  /// passes.
+  MaybeTestCompareFunction<TResult> compare = std::nullopt;
+
+  /// Called before the test, to set up the environment.
+  MaybeTestConfigureFunction before_each = std::nullopt;
+
+  /// Called after the test, to clean up.
+  MaybeTestConfigureFunction after_each = std::nullopt;
+
+  /// If false, the test counts as skipped and none of its functions are called.
+  bool is_enabled = true;
+};
+
+/// @brief Makes a TestCase from the given parameters.
 /// @tparam TResult The result type of the test.
 /// @tparam ...TInputParams The types of parameters sent to the test function.
 /// @param test_name The label for this test. For example "should calculate the
@@ -138,24 +142,21 @@ using TestTuple = std::tuple<
 /// allocated in before_each.
 /// @param is_enabled If false this test run is not executed and considered
 /// skipped for reporting purposes.
-/// @return A TestTuple suitable for use as a test run when calling test_fn.
+/// @return A TestCase to put in a test suite.
 template <typename TResult, typename... TInputParams>
-TestTuple<TResult, TInputParams...>
+TestCase<TResult, TInputParams...>
 MakeTest(const std::string &test_name, const TResult &expected,
          std::tuple<TInputParams...> input_params,
          MaybeTestCompareFunction<TResult> test_compare_function = std::nullopt,
          MaybeTestConfigureFunction before_each = std::nullopt,
          MaybeTestConfigureFunction after_each = std::nullopt,
          bool is_enabled = true) {
-  // Use std::make_tuple instead of make_tuple to ensure proper handling of
-  // nullopt values
-  return std::make_tuple(test_name, expected, input_params,
-                         test_compare_function, before_each, after_each,
-                         is_enabled);
+  return {test_name,   expected,   std::move(input_params), test_compare_function,
+          before_each, after_each, is_enabled};
 }
 /// @brief Create a test for a function without input parameters.
 template <typename TResult>
-TestTuple<TResult> MakeTest(const std::string &test_name,
+TestCase<TResult> MakeTest(const std::string &test_name,
                             const TResult &expected) {
   return MakeTest(test_name, expected, std::tuple<>{});
 }
@@ -164,39 +165,38 @@ TestTuple<TResult> MakeTest(const std::string &test_name,
 /// @addtogroup test_suites
 /// @{
 
-/// @brief This type represents a test suite. It owns its tests.
-/// @tparam TResult The return type of the function to test.
-/// @tparam TFunctionToTest The type of the function to test.
-/// @tparam ...TInputParams The types of the input parameters to the function to
-/// test.
-template <typename TResult, typename... TInputParams>
-using TestSuite = std::tuple<
-    /// test_name - The name of the test.
-    std::string,
-    /// function_to_test - The function to test. It will be executed once for
-    /// each item in the tests vector.
-    std::function<TResult(TInputParams...)>,
-    /// tests - This is a vector of @link TestTuple @endlink that represent the
-    /// test runs to execute.
-    std::vector<TestTuple<TResult, TInputParams...>>,
-    /// test_compare_function - This is an optional function that overrides how
-    /// test results are compared.
-    MaybeTestCompareFunction<TResult>,
-    /// before_each - This is an optional function that is executed before each
-    /// test.
-    MaybeTestConfigureFunction,
-    /// after_each - This is an optional function that is executed after each
-    /// test.
-    MaybeTestConfigureFunction,
-    // is_enabled - If true the suite is executed. If false all test runs are
-    // reported as skipped and none are run.
-    bool>;
+/// @brief A function to test, and the tests to run it with. It owns its tests.
+/// MakeTestSuite creates one.
+/// @tparam TResult The type of the expected outputs. See TestCase.
+/// @tparam ...TInputParams The types of the input parameters of the function.
+template <typename TResult, typename... TInputParams> struct TestSuite {
+  /// The label of the suite.
+  std::string name;
+
+  /// The function to test. It is called once for each test.
+  std::function<TResult(TInputParams...)> function_to_test;
+
+  /// The tests to run.
+  std::vector<TestCase<TResult, TInputParams...>> tests;
+
+  /// Decides if a test passes. Without one, the outputs are compared with ==.
+  MaybeTestCompareFunction<TResult> compare = std::nullopt;
+
+  /// Called once, before the first test.
+  MaybeTestConfigureFunction before_all = std::nullopt;
+
+  /// Called once, after the last test.
+  MaybeTestConfigureFunction after_all = std::nullopt;
+
+  /// If false, all tests count as skipped.
+  bool is_enabled = true;
+};
 
 /// @brief The former name of the vector-backed suite type.
 template <typename TResult, typename... TInputParams>
 using VectorTestSuite = TestSuite<TResult, TInputParams...>;
 
-/// @brief Makes a TestSuite tuple from the given parameters.
+/// @brief Makes a TestSuite from the given parameters.
 /// @tparam TResult The return type of function_to_test.
 /// @tparam TFunctionToTest The type of function_to_test.
 /// @tparam ...TInputParams The parameter types of function_to_test.
@@ -205,22 +205,21 @@ using VectorTestSuite = TestSuite<TResult, TInputParams...>;
 /// @param test_data The configuration for the test runs as a vector.
 /// @param compare An optional compare function to use when evaluating test
 /// results.
-/// @param before_each An optional function to run before each test.
-/// @param after_each An optional function to run after each test.
+/// @param before_all An optional function to run before the first test.
+/// @param after_all An optional function to run after the last test.
 /// @param is_enabled If false the test suite is skipped. All tests in the suite
 /// will be reported as skipped.
-/// @return The results of the test suite.
+/// @return The test suite, for ExecuteSuite.
 template <typename TResult, typename TFunctionToTest, typename... TInputParams>
 TestSuite<TResult, TInputParams...>
 MakeTestSuite(const std::string &suite_name, TFunctionToTest function_to_test,
-              const std::vector<TestTuple<TResult, TInputParams...>> &test_data,
+              const std::vector<TestCase<TResult, TInputParams...>> &test_data,
               MaybeTestCompareFunction<TResult> compare = std::nullopt,
-              MaybeTestConfigureFunction before_each = std::nullopt,
-              MaybeTestConfigureFunction after_each = std::nullopt,
+              MaybeTestConfigureFunction before_all = std::nullopt,
+              MaybeTestConfigureFunction after_all = std::nullopt,
               bool is_enabled = true) {
-  // Use the vector directly without creating a copy to maintain nullopt values
-  return std::make_tuple(suite_name, function_to_test, test_data, compare,
-                         before_each, after_each, is_enabled);
+  return {suite_name, function_to_test, test_data, compare,
+          before_all, after_all,        is_enabled};
 }
 
 /// @brief Makes a test suite from a braced list of tests, so the types can be
@@ -231,15 +230,15 @@ MakeTestSuite(const std::string &suite_name, TFunctionToTest function_to_test,
 template <typename TResult, typename TFunctionToTest, typename... TInputParams>
 TestSuite<TResult, TInputParams...> MakeTestSuite(
     const std::string &suite_name, TFunctionToTest function_to_test,
-    std::initializer_list<TestTuple<TResult, TInputParams...>> test_data,
+    std::initializer_list<TestCase<TResult, TInputParams...>> test_data,
     MaybeTestCompareFunction<TResult> compare = std::nullopt,
-    MaybeTestConfigureFunction before_each = std::nullopt,
-    MaybeTestConfigureFunction after_each = std::nullopt,
+    MaybeTestConfigureFunction before_all = std::nullopt,
+    MaybeTestConfigureFunction after_all = std::nullopt,
     bool is_enabled = true) {
   return MakeTestSuite(
       suite_name, function_to_test,
-      std::vector<TestTuple<TResult, TInputParams...>>(test_data), compare,
-      before_each, after_each, is_enabled);
+      std::vector<TestCase<TResult, TInputParams...>>(test_data), compare,
+      before_all, after_all, is_enabled);
 }
 /// @}
 
@@ -439,18 +438,17 @@ TestResults &SkipTest(TestResults &results, const std::string &suite_label,
 /// @param tests A vector of test runs. A braced list works too.
 /// @param suite_Compare A function used to Compare the expected and actual test
 /// results. This can be overridden per test by setting test_Compare.
-/// @param after_all This is called before each suite is started to setup the
-/// environment. This is where you should build mocks, setup spies, and test
-/// fixtures.
-/// @param before_all This is called after each suite has completed to cleanup
-/// anything allocated in suite_before_each.
+/// @param before_all This is called once before the first test. This is where
+/// you should build mocks, setup spies, and test fixtures.
+/// @param after_all This is called once after the last test, to clean up
+/// anything allocated in before_all.
 /// @param is_enabled If false the test is reported as skipped. If true the test
 /// is run as normal.
 template <typename TResult, typename... TInputParams>
 TestResults
 ExecuteSuite(std::string suite_label,
              std::function<TResult(TInputParams...)> function_to_test,
-             const std::vector<TestTuple<TResult, TInputParams...>> &tests,
+             const std::vector<TestCase<TResult, TInputParams...>> &tests,
              MaybeTestCompareFunction<TResult> suite_Compare = std::nullopt,
              MaybeTestConfigureFunction before_all = std::nullopt,
              MaybeTestConfigureFunction after_all = std::nullopt,
@@ -461,21 +459,21 @@ template <typename TResult, typename... TInputParams>
 TestResults
 ExecuteSuite(std::string suite_label,
              std::function<TResult(TInputParams...)> function_to_test,
-             std::initializer_list<TestTuple<TResult, TInputParams...>> tests,
+             std::initializer_list<TestCase<TResult, TInputParams...>> tests,
              MaybeTestCompareFunction<TResult> suite_Compare = std::nullopt,
              MaybeTestConfigureFunction before_all = std::nullopt,
              MaybeTestConfigureFunction after_all = std::nullopt,
              bool is_enabled = true) {
   return ExecuteSuite(
       suite_label, function_to_test,
-      std::vector<TestTuple<TResult, TInputParams...>>(tests), suite_Compare,
+      std::vector<TestCase<TResult, TInputParams...>>(tests), suite_Compare,
       before_all, after_all, is_enabled);
 }
 
 /// @brief Executes a TestSuite.
 /// @tparam TResult The result type of the test.
 /// @tparam TInputParams... The types of parameters sent to the test function.
-/// @param test_suite A tuple representing the test suite configuration.
+/// @param test_suite The test suite to run.
 template <typename TResult, typename... TInputParams>
 TestResults ExecuteSuite(const TestSuite<TResult, TInputParams...> &test_suite);
 /// @}
@@ -511,7 +509,7 @@ template <typename TResult, typename... TInputParams>
 TestResults
 ExecuteSuite(std::string suite_label,
              std::function<TResult(TInputParams...)> function_to_test,
-             const std::vector<TestTuple<TResult, TInputParams...>> &tests,
+             const std::vector<TestCase<TResult, TInputParams...>> &tests,
              MaybeTestCompareFunction<TResult> suite_Compare,
              MaybeTestConfigureFunction before_all,
              MaybeTestConfigureFunction after_all, bool is_enabled) {
@@ -519,9 +517,8 @@ ExecuteSuite(std::string suite_label,
   if (!is_enabled) {
     std::cout << "🚧Skipping suite: " << suite_label
               << " because it is disabled." << std::endl;
-    for (auto test : tests) {
-      std::string test_label = std::get<0>(test);
-      SkipTest(results, suite_label, test_label, "the suite is disabled.");
+    for (const auto &test : tests) {
+      SkipTest(results, suite_label, test.name, "the suite is disabled.");
     }
     return results;
   }
@@ -541,35 +538,29 @@ ExecuteSuite(std::string suite_label,
   // Step 2: Execute Tests
   for_each(tests.begin(), tests.end(),
            [&suite_label, &function_to_test, &results,
-            &suite_Compare](TestTuple<TResult, TInputParams...> test_data) {
-             // Step 2a: Extract our variables from the TestTuple.
-             const std::string &test_label = std::get<0>(test_data);
+            &suite_Compare](TestCase<TResult, TInputParams...> test_data) {
+             // Step 2a: Name what we need from the test.
+             const std::string &test_label = test_data.name;
              const std::string qualified_test_label =
                  suite_label + "::" + test_label;
-             const TResult &expected_output = std::get<1>(test_data);
-             std::tuple<TInputParams...> input_params = std::get<2>(test_data);
-             MaybeTestCompareFunction<TResult> maybe_Compare_function =
-                 std::get<3>(test_data);
+             const TResult &expected_output = test_data.expected;
              TestCompareFunction<TResult> Compare_function =
-                 maybe_Compare_function.has_value() ? *maybe_Compare_function
+                 test_data.compare.has_value() ? *test_data.compare
                  : suite_Compare.has_value()
                      ? *suite_Compare
                      : [](const TResult &l, const TResult &r) {
                          return l == r;
                        };
-             MaybeTestConfigureFunction before_each = std::get<4>(test_data);
-             MaybeTestConfigureFunction after_each = std::get<5>(test_data);
-             bool is_enabled = std::get<6>(test_data);
 
-             if (!is_enabled) {
+             if (!test_data.is_enabled) {
                SkipTest(results, suite_label, test_label);
                return;
              }
 
              // Step 2b: Test Setup
              std::cout << "  Beginning Test: " << test_label << std::endl;
-             if (before_each.has_value()) {
-               (*before_each)();
+             if (test_data.before_each.has_value()) {
+               (*test_data.before_each)();
              }
 
              bool did_throw = false;
@@ -578,7 +569,7 @@ ExecuteSuite(std::string suite_label,
                // Step 2c: Execute the test method in a nested try block so we
                // can log that it threw.
                try {
-                 actual = std::apply(function_to_test, input_params);
+                 actual = std::apply(function_to_test, test_data.inputs);
                } catch (...) {
                  did_throw = true;
                  actual = TResult{};
@@ -621,8 +612,8 @@ ExecuteSuite(std::string suite_label,
              }
 
              // Step 2e: Test Teardown
-             if (after_each.has_value()) {
-               (*after_each)();
+             if (test_data.after_each.has_value()) {
+               (*test_data.after_each)();
              }
              std::cout << "  Ending Test: " << test_label << std::endl;
            });
@@ -638,11 +629,10 @@ ExecuteSuite(std::string suite_label,
 template <typename TResult, typename... TInputParams>
 TestResults
 ExecuteSuite(const TestSuite<TResult, TInputParams...> &test_suite) {
-  return std::apply(
-      [](const auto &...fields) {
-        return ExecuteSuite<TResult, TInputParams...>(fields...);
-      },
-      test_suite);
+  return ExecuteSuite<TResult, TInputParams...>(
+      test_suite.name, test_suite.function_to_test, test_suite.tests,
+      test_suite.compare, test_suite.before_all, test_suite.after_all,
+      test_suite.is_enabled);
 }
 
 } // End namespace TinyTest

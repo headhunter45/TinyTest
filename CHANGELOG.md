@@ -13,6 +13,7 @@
 
 - `tinytest.h` includes `<cpputils/pretty_print.h>`. An installed cpp-utils has to be a version that has its headers in that folder.
 - Pretty printing comes from cpp-utils. A project that already uses cpp-utils shares its copy with TinyTest.
+- Tests and suites are structs with named fields instead of tuples: `suite.tests[0].name` instead of `std::get<0>(std::get<2>(suite)[0])`. `TestTuple` is now called `TestCase`. Code that only uses `MakeTest`, `MakeTestSuite` and `ExecuteSuite` stays the same.
 - A `TestSuite` holds its tests in a `std::vector`. `VectorTestSuite` is now another name for `TestSuite`.
 - The build needs CMake 3.21 or later.
 

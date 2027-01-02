@@ -30,7 +30,7 @@ TinyTest stays at 0.x for now, so breaking changes can go into any 0.x release w
 
 ### Breaking changes
 
-- Structs instead of tuples for tests and suites. The tuples have seven or so unnamed elements, which makes both the code and the compiler errors hard to read.
+- **Done.** Structs instead of tuples for tests and suites.
 - Shared data between setup and teardown, if it is still wanted after that.
 - Remove the old target name `tinytest_lib`.
 

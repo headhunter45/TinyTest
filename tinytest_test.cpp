@@ -41,7 +41,7 @@ using TinyTest::MaybeTestConfigureFunction;
 using TinyTest::PrintResults;
 using TinyTest::TestResults;
 using TinyTest::TestSuite;
-using TinyTest::TestTuple;
+using TinyTest::TestCase;
 
 TEST(VectorCompare, ShouldPrintSizeMismatch) {
   ostringstream os;
@@ -333,9 +333,9 @@ TEST(DefaultTestConfigureFunction, ShouldBeNullOpt) {
   EXPECT_THAT(actual, Eq(nullopt));
 }
 
-// Test that TestTuple makes the right kind of tuple.
-TEST(TestTuple, ShouldDoTheThing) {
-  TestTuple<int, string, int, const char *> test = {
+// Test that TestCase makes the right kind of test.
+TEST(TestCase, ShouldDoTheThing) {
+  TestCase<int, string, int, const char *> test = {
       (string) "ASDF",
       0,
       {(string) "first", 2, "third"},
@@ -344,32 +344,32 @@ TEST(TestTuple, ShouldDoTheThing) {
       (MaybeTestConfigureFunction)nullopt,
       true,
   };
-  tuple arguments = get<2>(test);
-  EXPECT_THAT(get<0>(test), Eq("ASDF"));
-  EXPECT_THAT(get<1>(test), Eq(0));
+  tuple arguments = test.inputs;
+  EXPECT_THAT(test.name, Eq("ASDF"));
+  EXPECT_THAT(test.expected, Eq(0));
   // Compare the text: equal string literals can have different addresses.
   using Inputs = tuple<string, int, string>;
-  EXPECT_THAT(Inputs(get<2>(test)), Eq(Inputs("first", 2, "third")));
-  EXPECT_THAT(get<3>(test), Eq(nullopt));
-  EXPECT_THAT(get<4>(test), Eq(nullopt));
-  EXPECT_THAT(get<5>(test), Eq(nullopt));
-  EXPECT_THAT(get<6>(test), Eq(true));
+  EXPECT_THAT(Inputs(test.inputs), Eq(Inputs("first", 2, "third")));
+  EXPECT_THAT(test.compare, Eq(nullopt));
+  EXPECT_THAT(test.before_each, Eq(nullopt));
+  EXPECT_THAT(test.after_each, Eq(nullopt));
+  EXPECT_THAT(test.is_enabled, Eq(true));
 }
 
-TEST(TestTuple, ShouldCoerceValuesToTheCorrectTypes) {
-  TestTuple<int, string, int, const char *> test = {
+TEST(TestCase, ShouldCoerceValuesToTheCorrectTypes) {
+  TestCase<int, string, int, const char *> test = {
       "A", 0, {"B", 1, "C"}, nullopt, nullopt, nullopt, true,
   };
-  tuple arguments = get<2>(test);
-  EXPECT_THAT(get<0>(test), Eq((string) "A"));
-  EXPECT_THAT(get<1>(test), Eq(0));
+  tuple arguments = test.inputs;
+  EXPECT_THAT(test.name, Eq((string) "A"));
+  EXPECT_THAT(test.expected, Eq(0));
   // Compare the text: equal string literals can have different addresses.
   using Inputs = tuple<string, int, string>;
-  EXPECT_THAT(Inputs(get<2>(test)), Eq(Inputs("B", 1, "C")));
-  EXPECT_THAT(get<3>(test), Eq(nullopt));
-  EXPECT_THAT(get<4>(test), Eq(nullopt));
-  EXPECT_THAT(get<5>(test), Eq(nullopt));
-  EXPECT_THAT(get<6>(test), Eq(true));
+  EXPECT_THAT(Inputs(test.inputs), Eq(Inputs("B", 1, "C")));
+  EXPECT_THAT(test.compare, Eq(nullopt));
+  EXPECT_THAT(test.before_each, Eq(nullopt));
+  EXPECT_THAT(test.after_each, Eq(nullopt));
+  EXPECT_THAT(test.is_enabled, Eq(true));
 }
 
 TEST(MakeTest, ShouldMakeTests) {
@@ -378,46 +378,46 @@ TEST(MakeTest, ShouldMakeTests) {
   MaybeTestConfigureFunction after_each = []() {};
   MaybeTestConfigureFunction before_each = []() {};
 
-  tuple first = MakeTest((string) "A Test", (string) "A",
+  auto first = MakeTest((string) "A Test", (string) "A",
                          make_tuple((string) "ABCDEFG", static_cast<size_t>(0)),
                          test_Compare, before_each, after_each, false);
 
-  TestTuple<string, string, size_t> second = MakeTest<string, string, size_t>(
+  TestCase<string, string, size_t> second = MakeTest<string, string, size_t>(
       "Another Test", "B",
       make_tuple((string) "ABCDEF", static_cast<size_t>(1)));
-  TestTuple<string, string, size_t> third = first;
+  TestCase<string, string, size_t> third = first;
 
-  EXPECT_THAT(get<0>(first), Eq("A Test"));
-  EXPECT_THAT(get<0>(second), Eq("Another Test"));
-  EXPECT_THAT(get<0>(third), Eq("A Test"));
+  EXPECT_THAT(first.name, Eq("A Test"));
+  EXPECT_THAT(second.name, Eq("Another Test"));
+  EXPECT_THAT(third.name, Eq("A Test"));
 
-  EXPECT_THAT(get<1>(first), Eq("A"));
-  EXPECT_THAT(get<1>(second), Eq("B"));
-  EXPECT_THAT(get<1>(third), Eq("A"));
+  EXPECT_THAT(first.expected, Eq("A"));
+  EXPECT_THAT(second.expected, Eq("B"));
+  EXPECT_THAT(third.expected, Eq("A"));
 
-  EXPECT_THAT(get<2>(first),
+  EXPECT_THAT(first.inputs,
               Eq(make_tuple((string) "ABCDEFG", static_cast<size_t>(0))));
-  EXPECT_THAT(get<2>(second),
+  EXPECT_THAT(second.inputs,
               Eq(make_tuple((string) "ABCDEF", static_cast<size_t>(1))));
-  EXPECT_THAT(get<2>(third),
+  EXPECT_THAT(third.inputs,
               Eq(make_tuple((string) "ABCDEFG", static_cast<size_t>(0))));
 
   // TODO: We can only test Eq(nullopt) or not.
-  EXPECT_THAT(get<3>(first), Ne(nullopt));
-  EXPECT_THAT(get<3>(second), Eq(nullopt));
-  EXPECT_THAT(get<3>(third), Ne(nullopt));
+  EXPECT_THAT(first.compare, Ne(nullopt));
+  EXPECT_THAT(second.compare, Eq(nullopt));
+  EXPECT_THAT(third.compare, Ne(nullopt));
 
-  EXPECT_THAT(get<4>(first), Ne(nullopt));
-  EXPECT_THAT(get<4>(second), Eq(nullopt));
-  EXPECT_THAT(get<4>(third), Ne(nullopt));
+  EXPECT_THAT(first.before_each, Ne(nullopt));
+  EXPECT_THAT(second.before_each, Eq(nullopt));
+  EXPECT_THAT(third.before_each, Ne(nullopt));
 
-  EXPECT_THAT(get<5>(first), Ne(nullopt));
-  EXPECT_THAT(get<5>(second), Eq(nullopt));
-  EXPECT_THAT(get<5>(third), Ne(nullopt));
+  EXPECT_THAT(first.after_each, Ne(nullopt));
+  EXPECT_THAT(second.after_each, Eq(nullopt));
+  EXPECT_THAT(third.after_each, Ne(nullopt));
 
-  EXPECT_THAT(get<6>(first), Eq(false));
-  EXPECT_THAT(get<6>(second), Eq(true));
-  EXPECT_THAT(get<6>(third), Eq(false));
+  EXPECT_THAT(first.is_enabled, Eq(false));
+  EXPECT_THAT(second.is_enabled, Eq(true));
+  EXPECT_THAT(third.is_enabled, Eq(false));
 
   // TODO: Create make_inputs<string, int> and TestInputParams to reduce the
   // amount of type casting in these lines.
@@ -425,15 +425,15 @@ TEST(MakeTest, ShouldMakeTests) {
 
 TEST(MakeTest, ShouldAllowOmittingTheEmptyInputTuple) {
   auto test = MakeTest("No parameters", 42);
-  EXPECT_THAT(get<0>(test), Eq("No parameters"));
-  EXPECT_THAT(get<1>(test), Eq(42));
-  EXPECT_THAT(get<2>(test), Eq(make_tuple()));
-  EXPECT_THAT(get<3>(test), Eq(nullopt));
-  EXPECT_THAT(get<4>(test), Eq(nullopt));
-  EXPECT_THAT(get<5>(test), Eq(nullopt));
-  EXPECT_THAT(get<6>(test), Eq(true));
+  EXPECT_THAT(test.name, Eq("No parameters"));
+  EXPECT_THAT(test.expected, Eq(42));
+  EXPECT_THAT(test.inputs, Eq(make_tuple()));
+  EXPECT_THAT(test.compare, Eq(nullopt));
+  EXPECT_THAT(test.before_each, Eq(nullopt));
+  EXPECT_THAT(test.after_each, Eq(nullopt));
+  EXPECT_THAT(test.is_enabled, Eq(true));
   auto explicitly_empty = MakeTest("No parameters", 42, make_tuple());
-  EXPECT_THAT(get<2>(explicitly_empty), Eq(get<2>(test)));
+  EXPECT_THAT(explicitly_empty.inputs, Eq(test.inputs));
 }
 
 TEST(MakeTest, ShouldRunTestsWithoutInputParameters) {
@@ -447,6 +447,60 @@ TEST(MakeTest, ShouldRunTestsWithoutInputParameters) {
   EXPECT_THAT(results.Passed(), Eq(1));
   EXPECT_THAT(results.Failed(), Eq(0));
   EXPECT_THAT(results.Errors(), Eq(0));
+}
+
+TEST(TestCase, ShouldHaveDefaultsForEverythingOptional) {
+  TestCase<int, int> test = {"Name", 1, {2}};
+  EXPECT_THAT(test.compare, Eq(nullopt));
+  EXPECT_THAT(test.before_each, Eq(nullopt));
+  EXPECT_THAT(test.after_each, Eq(nullopt));
+  EXPECT_THAT(test.is_enabled, Eq(true));
+}
+
+const string &ReturnSameString(const string &text) { return text; }
+
+TEST(TestCase, ShouldTestFunctionsThatUseReferences) {
+  ostringstream os;
+  auto saved_buffer = std::cout.rdbuf(os.rdbuf());
+  const string expected = "text";
+  const string name = "const reference";
+  const string &expected_reference = expected;
+  auto results = ExecuteSuite(
+      MakeTestSuite("References", ReturnSameString,
+                    {MakeTest(name, expected_reference, make_tuple(expected)),
+                     MakeTest(name, expected, make_tuple(string("other")))}));
+  std::cout.rdbuf(saved_buffer);
+  EXPECT_THAT(results.Passed(), Eq(1));
+  EXPECT_THAT(results.Failed(), Eq(1));
+}
+
+TEST(TestSuite, ShouldRunWhenMadeByHand) {
+  ostringstream os;
+  auto saved_buffer = std::cout.rdbuf(os.rdbuf());
+  string calls;
+  TestSuite<int, int> suite = {
+      "By hand",
+      [&calls](int value) {
+        calls += 't';
+        return value + 1;
+      },
+      {{"first", 2, {1}}, {"second", 3, {2}}, {"disabled", 0, {0}}}};
+  suite.before_all = [&calls]() { calls += '<'; };
+  suite.after_all = [&calls]() { calls += '>'; };
+  suite.tests[0].before_each = [&calls]() { calls += '('; };
+  suite.tests[0].after_each = [&calls]() { calls += ')'; };
+  suite.tests[1].compare = [](const int &, const int &) { return false; };
+  suite.tests[2].is_enabled = false;
+  auto results = ExecuteSuite(suite);
+  suite.is_enabled = false;
+  auto disabled_results = ExecuteSuite(suite);
+  std::cout.rdbuf(saved_buffer);
+
+  EXPECT_THAT(calls, Eq("<(t)t>"));
+  EXPECT_THAT(results.Passed(), Eq(1));
+  EXPECT_THAT(results.Failed(), Eq(1));
+  EXPECT_THAT(results.Skipped(), Eq(1));
+  EXPECT_THAT(disabled_results.Skipped(), Eq(3));
 }
 
 TEST(TestSuite, ShouldCoerceValuesToTheCorrectTypes) {
@@ -464,7 +518,7 @@ TEST(TestSuite, ShouldCoerceValuesToTheCorrectTypes) {
   MaybeTestConfigureFunction after_each = []() {};
   MaybeTestConfigureFunction before_all = []() {};
   MaybeTestConfigureFunction before_each = []() {};
-  TestTuple<string, string, size_t> test_run = MakeTest<string, string, size_t>(
+  TestCase<string, string, size_t> test_run = MakeTest<string, string, size_t>(
       "Test Name", "Expected",
       make_tuple((string) "text", static_cast<size_t>(0)), test_Compare,
       before_each, after_each, false);
@@ -473,24 +527,24 @@ TEST(TestSuite, ShouldCoerceValuesToTheCorrectTypes) {
       "Suite Name", fnToTest,  test_runs, suite_Compare,
       before_all,   after_all, true,
   };
-  EXPECT_THAT(get<0>(first), Eq("Suite Name"));
-  // EXPECT_THAT(get<1>(first), Eq(fnToTest));
-  EXPECT_THAT(get<2>(first).size(), Eq(1));
-  EXPECT_THAT(get<3>(first), Ne(nullopt));
-  EXPECT_THAT(get<4>(first), Ne(nullopt));
-  EXPECT_THAT(get<5>(first), Ne(nullopt));
-  EXPECT_THAT(get<6>(first), Eq(true));
+  EXPECT_THAT(first.name, Eq("Suite Name"));
+  // EXPECT_THAT(first.function_to_test, Eq(fnToTest));
+  EXPECT_THAT(first.tests.size(), Eq(1));
+  EXPECT_THAT(first.compare, Ne(nullopt));
+  EXPECT_THAT(first.before_all, Ne(nullopt));
+  EXPECT_THAT(first.after_all, Ne(nullopt));
+  EXPECT_THAT(first.is_enabled, Eq(true));
 
-  auto test_data = *get<2>(first).begin();
-  EXPECT_THAT(get<0>(test_data), Eq("Test Name"));
-  EXPECT_THAT(get<1>(test_data), Eq("Expected"));
+  auto test_data = *first.tests.begin();
+  EXPECT_THAT(test_data.name, Eq("Test Name"));
+  EXPECT_THAT(test_data.expected, Eq("Expected"));
   // Item 2 is checked below as inputs.
-  EXPECT_THAT(get<3>(test_data), Ne(nullopt));
-  EXPECT_THAT(get<4>(test_data), Ne(nullopt));
-  EXPECT_THAT(get<5>(test_data), Ne(nullopt));
-  EXPECT_THAT(get<6>(test_data), Eq(false));
+  EXPECT_THAT(test_data.compare, Ne(nullopt));
+  EXPECT_THAT(test_data.before_each, Ne(nullopt));
+  EXPECT_THAT(test_data.after_each, Ne(nullopt));
+  EXPECT_THAT(test_data.is_enabled, Eq(false));
 
-  auto inputs = get<2>(test_data);
+  auto inputs = test_data.inputs;
   EXPECT_THAT(get<0>(inputs), Eq("text"));
   EXPECT_THAT(get<1>(inputs), Eq(0));
 }
@@ -507,18 +561,19 @@ TEST(MakeTestSuite, ShouldMakeATestSuiteWithAVectorOfTestRuns) {
   MaybeTestConfigureFunction after_all = []() {};
   MaybeTestConfigureFunction before_all = []() {};
 
-  // Create test tuple directly with explicit nullopt values
-  TestTuple<string, string, size_t> test_run =
-      std::make_tuple("Test Name", "Expected",
-                      std::make_tuple(string("text"), static_cast<size_t>(0)),
-                      std::nullopt, // test_compare_function
-                      std::nullopt, // before_each
-                      std::nullopt, // after_each
-                      false         // is_enabled
-      );
+  // Create the test directly with explicit nullopt values
+  TestCase<string, string, size_t> test_run = {
+      "Test Name",
+      "Expected",
+      {string("text"), static_cast<size_t>(0)},
+      std::nullopt, // compare
+      std::nullopt, // before_each
+      std::nullopt, // after_each
+      false // is_enabled
+  };
 
   // Create a vector of test runs instead of an initializer list
-  std::vector<TestTuple<string, string, size_t>> test_runs;
+  std::vector<TestCase<string, string, size_t>> test_runs;
   test_runs.push_back(test_run);
 
   // Use the vector-based MakeTestSuite overload
@@ -526,25 +581,25 @@ TEST(MakeTestSuite, ShouldMakeATestSuiteWithAVectorOfTestRuns) {
       MakeTestSuite("Suite Name", fnToTest, test_runs, suite_Compare,
                     before_all, after_all, false);
 
-  EXPECT_THAT(get<0>(first), Eq("Suite Name"));
-  // EXPECT_THAT(get<1>(first), Eq(fnToTest));
-  EXPECT_THAT(get<2>(first).size(), Eq(1));
-  EXPECT_THAT(get<3>(first), Ne(nullopt));
-  EXPECT_THAT(get<4>(first), Ne(nullopt));
-  EXPECT_THAT(get<5>(first), Ne(nullopt));
-  EXPECT_THAT(get<6>(first), Eq(false));
+  EXPECT_THAT(first.name, Eq("Suite Name"));
+  // EXPECT_THAT(first.function_to_test, Eq(fnToTest));
+  EXPECT_THAT(first.tests.size(), Eq(1));
+  EXPECT_THAT(first.compare, Ne(nullopt));
+  EXPECT_THAT(first.before_all, Ne(nullopt));
+  EXPECT_THAT(first.after_all, Ne(nullopt));
+  EXPECT_THAT(first.is_enabled, Eq(false));
 
   auto test_data =
-      get<2>(first)[0]; // Access vector element instead of using begin()
-  EXPECT_THAT(get<0>(test_data), Eq("Test Name"));
-  EXPECT_THAT(get<1>(test_data), Eq("Expected"));
+      first.tests[0]; // Access vector element instead of using begin()
+  EXPECT_THAT(test_data.name, Eq("Test Name"));
+  EXPECT_THAT(test_data.expected, Eq("Expected"));
   // Item 2 is checked below as inputs.
-  EXPECT_THAT(get<3>(test_data).has_value(), Eq(false));
-  EXPECT_THAT(get<4>(test_data).has_value(), Eq(false));
-  EXPECT_THAT(get<5>(test_data).has_value(), Eq(false));
-  EXPECT_THAT(get<6>(test_data), Eq(false));
+  EXPECT_THAT(test_data.compare.has_value(), Eq(false));
+  EXPECT_THAT(test_data.before_each.has_value(), Eq(false));
+  EXPECT_THAT(test_data.after_each.has_value(), Eq(false));
+  EXPECT_THAT(test_data.is_enabled, Eq(false));
 
-  auto inputs = get<2>(test_data);
+  auto inputs = test_data.inputs;
   EXPECT_THAT(get<0>(inputs), Eq("text"));
   EXPECT_THAT(get<1>(inputs), Eq(0));
 }
@@ -564,7 +619,7 @@ TEST(MakeTestSuite, ShouldMakeATestSuiteWithAnInitializerListOfTestRuns) {
   MaybeTestConfigureFunction after_each = []() {};
   MaybeTestConfigureFunction before_all = []() {};
   MaybeTestConfigureFunction before_each = []() {};
-  TestTuple<string, string, size_t> test_run = MakeTest<string, string, size_t>(
+  TestCase<string, string, size_t> test_run = MakeTest<string, string, size_t>(
       "Test Name", "Expected",
       make_tuple((string) "text", static_cast<size_t>(0)), test_Compare,
       before_each, after_each, false);
@@ -575,24 +630,24 @@ TEST(MakeTestSuite, ShouldMakeATestSuiteWithAnInitializerListOfTestRuns) {
       MakeTestSuite("Suite Two", fnToTest, test_runs, suite_Compare, before_all,
                     after_all, true);
 
-  EXPECT_THAT(get<0>(first), Eq("Suite Two"));
-  // EXPECT_THAT(get<1>(first), Eq(fnToTest));
-  EXPECT_THAT(get<2>(first).size(), Eq(1));
-  EXPECT_THAT(get<3>(first).has_value(), Eq(true));
-  EXPECT_THAT(get<4>(first).has_value(), Eq(true));
-  EXPECT_THAT(get<5>(first).has_value(), Eq(true));
-  EXPECT_THAT(get<6>(first), Eq(true));
+  EXPECT_THAT(first.name, Eq("Suite Two"));
+  // EXPECT_THAT(first.function_to_test, Eq(fnToTest));
+  EXPECT_THAT(first.tests.size(), Eq(1));
+  EXPECT_THAT(first.compare.has_value(), Eq(true));
+  EXPECT_THAT(first.before_all.has_value(), Eq(true));
+  EXPECT_THAT(first.after_all.has_value(), Eq(true));
+  EXPECT_THAT(first.is_enabled, Eq(true));
 
-  auto test_data = *get<2>(first).begin();
-  EXPECT_THAT(get<0>(test_data), Eq("Test Name"));
-  EXPECT_THAT(get<1>(test_data), Eq("Expected"));
+  auto test_data = *first.tests.begin();
+  EXPECT_THAT(test_data.name, Eq("Test Name"));
+  EXPECT_THAT(test_data.expected, Eq("Expected"));
   // Item 2 is checked below as inputs.
-  EXPECT_THAT(get<3>(test_data), Ne(nullopt));
-  EXPECT_THAT(get<4>(test_data), Ne(nullopt));
-  EXPECT_THAT(get<5>(test_data), Ne(nullopt));
-  EXPECT_THAT(get<6>(test_data), Eq(false));
+  EXPECT_THAT(test_data.compare, Ne(nullopt));
+  EXPECT_THAT(test_data.before_each, Ne(nullopt));
+  EXPECT_THAT(test_data.after_each, Ne(nullopt));
+  EXPECT_THAT(test_data.is_enabled, Eq(false));
 
-  auto inputs = get<2>(test_data);
+  auto inputs = test_data.inputs;
   EXPECT_THAT(get<0>(inputs), Eq("text"));
   EXPECT_THAT(get<1>(inputs), Eq(0));
 }
@@ -612,18 +667,19 @@ TEST(MakeTestSuite, ShouldMakeATestSuiteWithCleanupHandler) {
   };
   MaybeTestConfigureFunction before_all = []() {};
 
-  // Create test tuple directly with explicit nullopt values
-  TestTuple<string, string, size_t> test_run =
-      std::make_tuple("Test Name", "Expected",
-                      std::make_tuple(string("text"), static_cast<size_t>(0)),
-                      std::nullopt, // test_compare_function
-                      std::nullopt, // before_each
-                      std::nullopt, // after_each
-                      false         // is_enabled
-      );
+  // Create the test directly with explicit nullopt values
+  TestCase<string, string, size_t> test_run = {
+      "Test Name",
+      "Expected",
+      {string("text"), static_cast<size_t>(0)},
+      std::nullopt, // compare
+      std::nullopt, // before_each
+      std::nullopt, // after_each
+      false // is_enabled
+  };
 
   // Create a vector of test runs
-  std::vector<TestTuple<string, string, size_t>> test_runs;
+  std::vector<TestCase<string, string, size_t>> test_runs;
   test_runs.push_back(test_run);
 
   // Use the vector-based MakeTestSuite overload
@@ -631,12 +687,12 @@ TEST(MakeTestSuite, ShouldMakeATestSuiteWithCleanupHandler) {
       MakeTestSuite("Suite With Cleanup", fnToTest, test_runs, suite_Compare,
                     before_all, after_all, true);
 
-  EXPECT_THAT(get<0>(suite), Eq("Suite With Cleanup"));
-  EXPECT_THAT(get<2>(suite).size(), Eq(1));
-  EXPECT_THAT(get<3>(suite), Ne(nullopt));
-  EXPECT_THAT(get<4>(suite), Ne(nullopt));
-  EXPECT_THAT(get<5>(suite), Ne(nullopt));
-  EXPECT_THAT(get<6>(suite), Eq(true));
+  EXPECT_THAT(suite.name, Eq("Suite With Cleanup"));
+  EXPECT_THAT(suite.tests.size(), Eq(1));
+  EXPECT_THAT(suite.compare, Ne(nullopt));
+  EXPECT_THAT(suite.before_all, Ne(nullopt));
+  EXPECT_THAT(suite.after_all, Ne(nullopt));
+  EXPECT_THAT(suite.is_enabled, Eq(true));
 
   // Execute the suite to test the cleanup handler
   auto results = ExecuteSuite(suite);
@@ -1119,7 +1175,7 @@ TEST(ExecuteSuiteWithParams, ShouldCatchAnExceptionThrownByATest) {
                            before_each, after_each, true);
 
   // Create a vector of test runs
-  std::vector<TestTuple<bool>> test_runs;
+  std::vector<TestCase<bool>> test_runs;
   test_runs.push_back(test_run);
 
   // Use the vector-based MakeTestSuite overload
