@@ -2,8 +2,9 @@
 # Lets CI skip work that an earlier run already did for the same files and options.
 #
 #   ci-reuse.sh check    Sets the step outputs "tree" and "skip". skip=true means CHECK_KEY
-#                        already passed on SHA, or on a parent of SHA with identical files
-#                        (a merge that changed nothing), and PACKAGE, if set, still exists.
+#                        already passed on SHA, or on a parent of SHA or the head of its pull
+#                        request with identical files (a merge, squash or rebase that changed
+#                        nothing else), and PACKAGE, if set, still exists.
 #   ci-reuse.sh record   Marks CHECK_KEY as passed on SHA.
 #
 # CHECK_KEY names the build options (os, build type, ...). Everything else that affects a
@@ -21,12 +22,25 @@ find_artifact() {
       | select(.workflow_run.head_repository_id == .workflow_run.repository_id)][0].id // empty'
 }
 
+# The commits whose results count for SHA: itself, its parents, and the head of the pull
+# request it came from. A squash or rebase makes new commits, so those heads are not parents.
+candidates() {
+  git rev-list --no-walk --parents "${SHA}" | tr ' ' '\n'
+  gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/pulls" --jq \
+    '.[] | select(.head.repo.full_name == .base.repo.full_name) | .head.sha' || true
+}
+
+tree_of() {
+  git rev-parse -q --verify "$1^{tree}" 2>/dev/null ||
+    gh api "repos/${GITHUB_REPOSITORY}/git/commits/$1" --jq .tree.sha
+}
+
 case "${1:?check or record}" in
   check)
     tree="$(git rev-parse "${SHA}^{tree}")"
     skip=false
-    for commit in $(git rev-list --no-walk --parents "${SHA}"); do
-      [[ "$(git rev-parse "${commit}^{tree}")" == "${tree}" ]] || continue
+    for commit in $(candidates); do
+      [[ "$(tree_of "${commit}")" == "${tree}" ]] || continue
       state="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${commit}/status?per_page=100" \
         --jq "[.statuses[] | select(.context == \"${CHECK_KEY}\")][0].state // empty")"
       if [[ "${state}" == success ]]; then
