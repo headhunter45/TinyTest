@@ -7,4 +7,4 @@ Name: TinyTest
 Description: A very minimal C++ unit testing framework
 Version: @PROJECT_VERSION@
 Libs: -L${libdir} -ltinytest -lcpputils_pretty_print
-Cflags: -I${includedir} -I${includedir}/tinytest -I${includedir}/cpputils
+Cflags: -I${includedir} -I${includedir}/tinytest

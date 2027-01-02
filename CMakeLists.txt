@@ -8,7 +8,7 @@ project(TinyTest
 
 # The cpp-utils commit to fetch when the embedding project does not already provide
 # CPPUtils::pretty_print.
-set(TINYTEST_CPPUTILS_TAG 7a526e1386881a763102f60ce21faa011bb68e36)
+set(TINYTEST_CPPUTILS_TAG c13c3cf51e923549ba42e4954b3b09e00582244d)
 
 set(tinytest_build_tests_default OFF)
 if(PROJECT_IS_TOP_LEVEL)
