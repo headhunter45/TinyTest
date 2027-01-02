@@ -3,7 +3,7 @@
 A small C++17 unit testing library: `tinytest.h`, `tinytest.cpp`, and its tests in `tinytest_test.cpp`. Plans are in `docs/plans/modernization.md`.
 
 - It depends on cpp-utils only for `PrettyPrint`. cpp-utils uses TinyTest for its own tests. Keep the libraries themselves free of a cycle: cpp-utils must never link TinyTest outside its tests.
-- `TINYTEST_CPPUTILS_TAG` in `CMakeLists.txt` names the cpp-utils commit. To try local changes to both: `cmake -S . -B build -DFETCHCONTENT_SOURCE_DIR_CPPUTILS=../cpp-utils`.
+- `TINYTEST_CPPUTILS_TAG` in `CMakeLists.txt` names the cpp-utils release tag or commit. To try local changes to both: `cmake -S . -B build -DFETCHCONTENT_SOURCE_DIR_CPPUTILS=../cpp-utils`.
 - Warnings are errors here, with MSVC `/W4` as well.
 
 ## Workflow

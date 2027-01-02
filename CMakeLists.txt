@@ -6,9 +6,9 @@ project(TinyTest
   HOMEPAGE_URL "https://github.com/headhunter45/TinyTest"
   LANGUAGES CXX)
 
-# The cpp-utils commit to fetch when the embedding project does not already provide
+# The cpp-utils version to fetch when the embedding project does not already provide
 # CPPUtils::pretty_print.
-set(TINYTEST_CPPUTILS_TAG c13c3cf51e923549ba42e4954b3b09e00582244d)
+set(TINYTEST_CPPUTILS_TAG v0.1.0)
 
 set(tinytest_build_tests_default OFF)
 if(PROJECT_IS_TOP_LEVEL)

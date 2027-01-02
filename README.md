@@ -33,7 +33,7 @@ With CMake 3.21 or later:
 include(FetchContent)
 FetchContent_Declare(TinyTest
   GIT_REPOSITORY https://github.com/headhunter45/TinyTest.git
-  GIT_TAG develop) # Better: the tag or commit you tested with.
+  GIT_TAG v0.1.0)
 FetchContent_MakeAvailable(TinyTest)
 target_link_libraries(my_tests PRIVATE TinyTest::tinytest)
 ```

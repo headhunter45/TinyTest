@@ -19,7 +19,7 @@ Tags such as `v1.2.0-rc.1` make a pre-release. They use the `1.2.0` version and 
 
 ## Releasing together with cpp-utils
 
-TinyTest downloads cpp-utils at the commit in `TINYTEST_CPPUTILS_TAG` (`CMakeLists.txt`). The tests of cpp-utils download TinyTest the same way. Release cpp-utils first, set `TINYTEST_CPPUTILS_TAG` to its release tag, then release TinyTest.
+TinyTest downloads cpp-utils at the tag or commit in `TINYTEST_CPPUTILS_TAG` (`CMakeLists.txt`). The tests of cpp-utils download TinyTest the same way. Release cpp-utils first, set `TINYTEST_CPPUTILS_TAG` to its release tag, then release TinyTest.
 
 Merge pull requests that other repositories point at with a merge commit. Squashing or rebasing creates new commits, and the old ones can disappear.
 

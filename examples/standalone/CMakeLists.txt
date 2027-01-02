@@ -13,7 +13,7 @@ include(FetchContent)
 FetchContent_Declare(
   tinytest
   GIT_REPOSITORY https://github.com/headhunter45/TinyTest.git
-  GIT_TAG develop  # or a specific tag/commit
+  GIT_TAG v0.1.0
 )
 
 # Make TinyTest available

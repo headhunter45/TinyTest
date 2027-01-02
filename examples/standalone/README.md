@@ -59,7 +59,7 @@ The key part of the integration is in the CMakeLists.txt file:
 FetchContent_Declare(
   tinytest
   GIT_REPOSITORY https://github.com/headhunter45/TinyTest.git
-  GIT_TAG develop
+  GIT_TAG v0.1.0
 )
 
 # Make TinyTest available
