@@ -15,6 +15,6 @@ tags:
 
 # Replace test tuples with named structs
 
-`TestTuple` and `TestSuite` are `std::tuple`s with seven or so elements, so the code is full of `std::get<5>`. Structs with the same fields read better and give better compiler errors. This breaks code that builds the tuples by hand, so it belongs in 2.0.
+`TestTuple` and `TestSuite` are `std::tuple`s with seven or so elements, so the code is full of `std::get<5>`. Structs with the same fields read better and give better compiler errors. This breaks code that builds the tuples by hand, so it needs a new 0.x version and a changelog entry.
 
 Look at the TODO in `tinytest.h` at the same time: const references for the name or expected output break the build, and nobody has worked out why.

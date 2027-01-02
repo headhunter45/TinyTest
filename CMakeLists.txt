@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(TinyTest
-  VERSION 1.0.0
+  VERSION 0.1.0
   DESCRIPTION "A very minimal C++ unit testing framework."
   HOMEPAGE_URL "https://github.com/headhunter45/TinyTest"
   LANGUAGES CXX)
@@ -50,7 +50,7 @@ else()
   add_library(tinytest STATIC tinytest.cpp tinytest.h)
 endif()
 add_library(TinyTest::tinytest ALIAS tinytest)
-add_library(tinytest_lib ALIAS tinytest) # The target's name before 1.0.
+add_library(tinytest_lib ALIAS tinytest) # The target's old name.
 
 include(GNUInstallDirs)
 target_compile_features(tinytest PUBLIC cxx_std_17)
@@ -65,7 +65,7 @@ if(MSVC)
 endif()
 set_target_properties(tinytest PROPERTIES
   VERSION ${PROJECT_VERSION}
-  SOVERSION ${PROJECT_VERSION_MAJOR}
+  SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
   WINDOWS_EXPORT_ALL_SYMBOLS ON)
 
 function(tinytest_set_warnings target)
@@ -110,7 +110,7 @@ if(TINYTEST_INSTALL)
   install(EXPORT TinyTestTargets NAMESPACE TinyTest:: DESTINATION "${TINYTEST_CMAKE_DIR}")
   configure_package_config_file(cmake/TinyTestConfig.cmake.in TinyTestConfig.cmake
     INSTALL_DESTINATION "${TINYTEST_CMAKE_DIR}")
-  write_basic_package_version_file(TinyTestConfigVersion.cmake COMPATIBILITY SameMajorVersion)
+  write_basic_package_version_file(TinyTestConfigVersion.cmake COMPATIBILITY SameMinorVersion)
   install(FILES
     "${CMAKE_CURRENT_BINARY_DIR}/TinyTestConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/TinyTestConfigVersion.cmake"

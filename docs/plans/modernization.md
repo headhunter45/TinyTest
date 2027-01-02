@@ -17,7 +17,9 @@ If printing plain structs becomes important, PFR is available on its own, withou
 
 ## Order of work
 
-### 1.x: no breaking changes
+TinyTest stays at 0.x for now, so breaking changes can go into any 0.x release with a changelog entry.
+
+### No breaking changes
 
 1. Report the file and line of a failing test.
 2. Make the input tuple optional for functions without parameters.
@@ -26,7 +28,7 @@ If printing plain structs becomes important, PFR is available on its own, withou
 5. JUnit XML output, and an optional `TinyTest::main`.
 6. Replace the old build scripts with CMake presets.
 
-### 2.0: breaking changes
+### Breaking changes
 
 - Structs instead of tuples for tests and suites. The tuples have seven or so unnamed elements, which makes both the code and the compiler errors hard to read.
 - Shared data between setup and teardown, if it is still wanted after that.
